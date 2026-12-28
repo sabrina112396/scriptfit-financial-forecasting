@@ -1,0 +1,189 @@
+{
+  "data": {
+    "name": "dataset"
+  },
+  "width": "container",
+  "height": 110,
+  "autosize": {
+    "type": "fit-x",
+    "contains": "padding"
+  },
+  "transform": [
+    {
+      "calculate": "datum['Cost Type'] == 'Financing' ? datum['Total Actual Expenses'] : 0",
+      "as": "FinancingAmount"
+    },
+    {
+      "joinaggregate": [
+        {
+          "op": "sum",
+          "field": "Budget Variance",
+          "as": "TotalVariance"
+        },
+        {
+          "op": "sum",
+          "field": "Total Actual Expenses",
+          "as": "TotalExpenses"
+        },
+        {
+          "op": "sum",
+          "field": "FinancingAmount",
+          "as": "TotalFinancing"
+        }
+      ]
+    },
+    {
+      "window": [
+        {
+          "op": "row_number",
+          "as": "Rank"
+        }
+      ],
+      "sort": [
+        {
+          "field": "Budget Variance",
+          "order": "descending"
+        }
+      ]
+    },
+    {
+      "filter": "datum.Rank == 1"
+    },
+    {
+      "calculate": "datum['Budget Variance'] > 0 ? format(datum['Budget Variance'], '$,.0f') : 'No Overrun'",
+      "as": "OverrunMetric"
+    },
+    {
+      "calculate": "datum.TotalVariance > 0 ? format(datum['Budget Variance'] / datum.TotalVariance, '.1%') : 'N/A'",
+      "as": "ContributionMetric"
+    },
+    {
+      "calculate": "format(datum.TotalFinancing, '$,.0f')",
+      "as": "FinancingMetric"
+    },
+    {
+      "fold": [
+        "OverrunMetric",
+        "ContributionMetric",
+        "FinancingMetric"
+      ],
+      "as": [
+        "Card",
+        "Metric"
+      ]
+    },
+    {
+      "calculate": "datum.Card == 'OverrunMetric' ? 'Primary Cost Overrun' : datum.Card == 'ContributionMetric' ? 'Cost Overrun Contribution' : 'Financing Expenditure'",
+      "as": "Heading"
+    },
+    {
+      "calculate": "datum.Card == 'OverrunMetric' ? (datum['Budget Variance'] > 0 ? datum.Category : 'All categories within budget') : datum.Card == 'ContributionMetric' ? (datum.TotalVariance > 0 ? datum.Category + ' share of net overrun' : 'No net budget overrun') : (datum.TotalExpenses > 0 ? format(datum.TotalFinancing / datum.TotalExpenses, '.2%') + ' of total spending' : 'No spending')",
+      "as": "Description"
+    }
+  ],
+  "encoding": {
+    "x": {
+      "field": "Card",
+      "type": "nominal",
+      "sort": [
+        "OverrunMetric",
+        "ContributionMetric",
+        "FinancingMetric"
+      ],
+      "scale": {
+        "paddingInner": 0.06,
+        "paddingOuter": 0.02
+      },
+      "axis": null
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "rect",
+        "color": "#F3F5F8",
+        "cornerRadius": 6
+      },
+      "encoding": {
+        "y": {
+          "value": 0
+        },
+        "y2": {
+          "value": 105
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "fontSize": 17,
+        "fontWeight": "bold",
+        "color": "#14263D",
+        "align": "center",
+        "baseline": "middle"
+      },
+      "encoding": {
+        "y": {
+          "value": 20
+        },
+        "text": {
+          "field": "Heading"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "fontSize": 30,
+        "fontWeight": "bold",
+        "align": "center",
+        "baseline": "middle"
+      },
+      "encoding": {
+        "y": {
+          "value": 53
+        },
+        "text": {
+          "field": "Metric"
+        },
+        "color": {
+          "condition": [
+            {
+              "test": "datum.Card == 'OverrunMetric' && datum['Budget Variance'] > 0",
+              "value": "#B83232"
+            },
+            {
+              "test": "datum.Card == 'ContributionMetric' && datum.TotalVariance > 0",
+              "value": "#B83232"
+            }
+          ],
+          "value": "#14263D"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "fontSize": 14,
+        "color": "#475569",
+        "align": "center",
+        "baseline": "middle"
+      },
+      "encoding": {
+        "y": {
+          "value": 85
+        },
+        "text": {
+          "field": "Description"
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "background": "transparent",
+    "font": "Segoe UI"
+  }
+}

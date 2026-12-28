@@ -1,0 +1,134 @@
+{
+  "data": {
+    "name": "dataset"
+  },
+  "width": "container",
+  "height": {
+    "step": 54
+  },
+  "autosize": {
+    "type": "fit-x",
+    "contains": "padding"
+  },
+  "encoding": {
+    "y": {
+      "field": "Payer",
+      "type": "nominal",
+      "sort": {
+        "field": "Collection Rate",
+        "order": "descending"
+      },
+      "scale": {
+        "paddingInner": 0.15,
+        "paddingOuter": 0.1
+      },
+      "axis": {
+        "title": null,
+        "labelFontSize": 20,
+        "labelFontWeight": "bold",
+        "labelColor": "#14263D",
+        "labelPadding": 12,
+        "labelLimit": 300,
+        "ticks": false,
+        "domain": false
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "color": "#E8EDF2",
+        "cornerRadius": 5,
+        "size": 38
+      },
+      "encoding": {
+        "x": {
+          "datum": 1,
+          "type": "quantitative",
+          "scale": {
+            "domain": [
+              0,
+              1
+            ]
+          },
+          "axis": {
+            "format": ".0%",
+            "title": null,
+            "values": [
+              0,
+              0.25,
+              0.5,
+              0.75,
+              1
+            ],
+            "grid": false,
+            "labelFontSize": 16,
+            "labelColor": "#14263D",
+            "labelPadding": 10,
+            "domain": false
+          }
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "bar",
+        "color": "#152078",
+        "cornerRadius": 5,
+        "size": 38
+      },
+      "encoding": {
+        "x": {
+          "field": "Collection Rate",
+          "type": "quantitative"
+        },
+        "tooltip": [
+          {
+            "field": "Payer",
+            "type": "nominal"
+          },
+          {
+            "field": "Collection Rate",
+            "type": "quantitative",
+            "format": ".2%"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "dx": -8,
+        "fontSize": 20,
+        "fontWeight": "bold"
+      },
+      "encoding": {
+        "x": {
+          "datum": 1,
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "Collection Rate",
+          "type": "quantitative",
+          "format": ".2%"
+        },
+        "color": {
+          "condition": {
+            "test": "datum['Collection Rate'] >= 0.90",
+            "value": "#FFFFFF"
+          },
+          "value": "#14263D"
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "background": "transparent",
+    "font": "Segoe UI"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "data": {
+    "name": "dataset"
+  },
+  "width": "container",
+  "height": {
+    "step": 36
+  },
+  "autosize": {
+    "type": "fit-x",
+    "contains": "padding"
+  },
+  "encoding": {
+    "y": {
+      "field": "Category",
+      "type": "nominal",
+      "sort": {
+        "field": "Budget Variance",
+        "order": "descending"
+      },
+      "axis": {
+        "title": null,
+        "labelFontSize": 15,
+        "labelFontWeight": "bold",
+        "labelColor": "#14263D",
+        "labelLimit": 250,
+        "ticks": false,
+        "domain": false
+      }
+    },
+    "x": {
+      "field": "Budget Variance",
+      "type": "quantitative",
+      "scale": {
+        "zero": true,
+        "nice": true,
+        "padding": 55
+      },
+      "axis": {
+        "title": null,
+        "format": "$,.0f",
+        "tickCount": 4,
+        "labelFontSize": 12,
+        "gridColor": "#E8EDF2",
+        "domain": false
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "size": 23,
+        "cornerRadiusEnd": 3
+      },
+      "encoding": {
+        "color": {
+          "condition": [
+            {
+              "test": "datum['Budget Variance'] > 0",
+              "value": "#B83232"
+            },
+            {
+              "test": "datum['Budget Variance'] < 0",
+              "value": "#176B65"
+            }
+          ],
+          "value": "#94A3B8"
+        },
+        "tooltip": [
+          {
+            "field": "Category",
+            "type": "nominal"
+          },
+          {
+            "field": "Budget Variance",
+            "type": "quantitative",
+            "format": "$,.2f"
+          }
+        ]
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum['Budget Variance'] >= 0"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 5,
+        "fontSize": 14,
+        "fontWeight": "bold",
+        "color": "#14263D"
+      },
+      "encoding": {
+        "text": {
+          "field": "Budget Variance",
+          "type": "quantitative",
+          "format": "$,.0f"
+        }
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum['Budget Variance'] < 0"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "right",
+        "dx": -5,
+        "fontSize": 14,
+        "fontWeight": "bold",
+        "color": "#176B65"
+      },
+      "encoding": {
+        "text": {
+          "field": "Budget Variance",
+          "type": "quantitative",
+          "format": "$,.0f"
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "background": "transparent",
+    "font": "Segoe UI"
+  }
+}

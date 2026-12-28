@@ -1,0 +1,204 @@
+{
+  "data": {
+    "name": "dataset"
+  },
+  "width": "container",
+  "height": 110,
+  "autosize": {
+    "type": "fit-x",
+    "contains": "padding"
+  },
+  "transform": [
+    {
+      "calculate": "isDefined(datum['Denied Claims']) ? (isValid(datum['Denied Claims']) ? toNumber(datum['Denied Claims']) : 0) : null",
+      "as": "DeniedNumeric"
+    },
+    {
+      "calculate": "isValid(datum['Total Claims']) ? toNumber(datum['Total Claims']) : null",
+      "as": "ClaimsNumeric"
+    },
+    {
+      "joinaggregate": [
+        {
+          "op": "sum",
+          "field": "Total Outstanding Balance",
+          "as": "Outstanding"
+        },
+        {
+          "op": "sum",
+          "field": "DeniedNumeric",
+          "as": "DeniedTotal"
+        },
+        {
+          "op": "sum",
+          "field": "ClaimsNumeric",
+          "as": "ClaimsTotal"
+        },
+        {
+          "op": "valid",
+          "field": "DeniedNumeric",
+          "as": "ValidDenied"
+        },
+        {
+          "op": "valid",
+          "field": "ClaimsNumeric",
+          "as": "ValidClaims"
+        }
+      ]
+    },
+    {
+      "filter": "datum['Total Expected Revenue'] > 0"
+    },
+    {
+      "window": [
+        {
+          "op": "row_number",
+          "as": "Rank"
+        }
+      ],
+      "sort": [
+        {
+          "field": "Collection Rate",
+          "order": "ascending"
+        },
+        {
+          "field": "Payer",
+          "order": "ascending"
+        }
+      ]
+    },
+    {
+      "filter": "datum.Rank == 1"
+    },
+    {
+      "calculate": "format(datum.Outstanding, '$,.0f')",
+      "as": "RevenueMetric"
+    },
+    {
+      "calculate": "format(datum['Collection Rate'], '.2%')",
+      "as": "PayerMetric"
+    },
+    {
+      "calculate": "datum.ValidDenied > 0 ? format(datum.DeniedTotal, ',.0f') + ' Claims' : 'Unavailable'",
+      "as": "DenialMetric"
+    },
+    {
+      "fold": [
+        "RevenueMetric",
+        "PayerMetric",
+        "DenialMetric"
+      ],
+      "as": [
+        "Card",
+        "Metric"
+      ]
+    },
+    {
+      "calculate": "datum.Card == 'RevenueMetric' ? 'Revenue Recovery' : datum.Card == 'PayerMetric' ? 'Lowest-Performing Payer' : 'Denial Management'",
+      "as": "Heading"
+    },
+    {
+      "calculate": "datum.Card == 'RevenueMetric' ? 'Outstanding reimbursement' : datum.Card == 'PayerMetric' ? datum.Payer : datum.ValidDenied > 0 && datum.ValidClaims > 0 && datum.ClaimsTotal > 0 ? format(datum.DeniedTotal / datum.ClaimsTotal, '.2%') + ' of claim volume' : 'Check denial and claim fields'",
+      "as": "Description"
+    }
+  ],
+  "encoding": {
+    "x": {
+      "field": "Card",
+      "type": "nominal",
+      "sort": [
+        "RevenueMetric",
+        "PayerMetric",
+        "DenialMetric"
+      ],
+      "scale": {
+        "paddingInner": 0.06,
+        "paddingOuter": 0.02
+      },
+      "axis": null
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "rect",
+        "color": "#F3F5F8",
+        "cornerRadius": 6
+      },
+      "encoding": {
+        "y": {
+          "value": 0
+        },
+        "y2": {
+          "value": 105
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "fontSize": 15,
+        "fontWeight": "bold",
+        "color": "#14263D",
+        "align": "center",
+        "baseline": "middle"
+      },
+      "encoding": {
+        "y": {
+          "value": 20
+        },
+        "text": {
+          "field": "Heading"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "fontSize": 30,
+        "fontWeight": "bold",
+        "align": "center",
+        "baseline": "middle"
+      },
+      "encoding": {
+        "y": {
+          "value": 53
+        },
+        "text": {
+          "field": "Metric"
+        },
+        "color": {
+          "condition": {
+            "test": "datum.Card == 'DenialMetric'",
+            "value": "#B83232"
+          },
+          "value": "#14263D"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "fontSize": 14,
+        "color": "#475569",
+        "align": "center",
+        "baseline": "middle"
+      },
+      "encoding": {
+        "y": {
+          "value": 85
+        },
+        "text": {
+          "field": "Description"
+        }
+      }
+    }
+  ],
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "background": "transparent",
+    "font": "Segoe UI"
+  }
+}
